@@ -35,6 +35,7 @@ $faqs         = SWE_Water_Ejector_Tool::get_faq_items();
 						<option value="water"><?php esc_html_e( 'Water Eject Mode', 'speaker-water-ejector' ); ?></option>
 						<option value="deep"><?php esc_html_e( 'Deep Vibration Mode', 'speaker-water-ejector' ); ?></option>
 						<option value="gentle"><?php esc_html_e( 'Gentle Clean Mode', 'speaker-water-ejector' ); ?></option>
+						<option value="ear"><?php esc_html_e( 'Ear Speaker Cleaner Mode', 'speaker-water-ejector' ); ?></option>
 					</select>
 				</div>
 
@@ -105,6 +106,7 @@ $faqs         = SWE_Water_Ejector_Tool::get_faq_items();
 			<button type="button" class="swe-test-btn" data-test="low"><?php esc_html_e( 'Bass (150-400 Hz)', 'speaker-water-ejector' ); ?></button>
 			<button type="button" class="swe-test-btn" data-test="voice"><?php esc_html_e( 'Voice Range (300-3400 Hz)', 'speaker-water-ejector' ); ?></button>
 			<button type="button" class="swe-test-btn" data-test="distortion"><?php esc_html_e( 'Distortion Sweep', 'speaker-water-ejector' ); ?></button>
+			<button type="button" class="swe-test-btn" data-test="ear"><?php esc_html_e( 'Ear Speaker Test', 'speaker-water-ejector' ); ?></button>
 		</div>
 
 		<p class="swe-test-status" id="swe-test-status" aria-live="polite"></p>
@@ -120,6 +122,7 @@ $faqs         = SWE_Water_Ejector_Tool::get_faq_items();
 			<button type="button" class="swe-quiz-btn" data-issue="oneside"><?php esc_html_e( 'One side is not working', 'speaker-water-ejector' ); ?></button>
 			<button type="button" class="swe-quiz-btn" data-issue="lowvolume"><?php esc_html_e( 'Sound is too low', 'speaker-water-ejector' ); ?></button>
 			<button type="button" class="swe-quiz-btn" data-issue="crackling"><?php esc_html_e( 'Crackling sound', 'speaker-water-ejector' ); ?></button>
+			<button type="button" class="swe-quiz-btn" data-issue="callvolume"><?php esc_html_e( 'Low call volume, music sounds fine', 'speaker-water-ejector' ); ?></button>
 		</div>
 
 		<div class="swe-quiz-result" id="swe-quiz-result" hidden>
