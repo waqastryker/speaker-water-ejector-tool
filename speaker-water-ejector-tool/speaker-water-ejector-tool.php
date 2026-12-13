@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Speaker Water Ejector Tool
  * Plugin URI: https://example.com/
- * Description: A browser-based speaker water ejector, speaker sound test, and troubleshooting quiz. Adds the [speaker_water_ejector] shortcode. Built for Kadence + Rank Math + LiteSpeed Cache.
- * Version: 1.2.0
+ * Description: A browser-based speaker water ejector, speaker sound test, and troubleshooting quiz. Adds the [speaker_water_ejector] shortcode. Use [speaker_water_ejector view="test"] to show only the speaker sound test. Built for Kadence + Rank Math + LiteSpeed Cache.
+ * Version: 1.3.0
  * Author: Your Name
  * Author URI: https://example.com/
  * License: GPL v2 or later
@@ -29,6 +29,10 @@
  * To disable ALL schema output from this plugin:
  *
  *     add_filter( 'swe_tool_disable_all_schema', '__return_true' );
+ *
+ * With view="test" the plugin prints only a WebApplication item for the
+ * sound test (no HowTo, no FAQPage), because those describe the water
+ * ejector, which that view does not show.
  * ---------------------------------------------------------------------
  */
 
@@ -36,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'SWE_TOOL_VERSION', '1.2.0' );
+define( 'SWE_TOOL_VERSION', '1.3.0' );
 define( 'SWE_TOOL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SWE_TOOL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -53,6 +57,21 @@ class SWE_Water_Ejector_Tool {
 	 * @var bool
 	 */
 	private static $rendered = false;
+
+	/**
+	 * Which view the shortcode rendered: 'full' (default) or 'test'.
+	 * Used to keep the schema in line with what the page shows.
+	 *
+	 * @var string
+	 */
+	private static $view = 'full';
+
+	/**
+	 * Whether a shortcode has set the view yet on this request.
+	 *
+	 * @var bool
+	 */
+	private static $view_set = false;
 
 	public static function init() {
 		add_shortcode( 'speaker_water_ejector', array( __CLASS__, 'render_shortcode' ) );
@@ -102,8 +121,13 @@ class SWE_Water_Ejector_Tool {
 	/**
 	 * Shortcode callback. Outputs the full tool markup.
 	 *
-	 * @param array $atts Shortcode attributes (currently unused, reserved
-	 *                    for future options like default mode).
+	 * Attributes:
+	 *  - default_mode: water | deep | gentle | ear (preselected cleaning mode).
+	 *  - minimal:      true hides the long SEO content and related links.
+	 *  - view:         full (default) | test. "test" shows only the speaker
+	 *                  sound test, for pages built around testing.
+	 *
+	 * @param array $atts Shortcode attributes.
 	 * @return string
 	 */
 	public static function render_shortcode( $atts = array() ) {
@@ -113,10 +137,26 @@ class SWE_Water_Ejector_Tool {
 			array(
 				'default_mode' => 'water',
 				'minimal'      => false,
+				'view'         => 'full',
 			),
 			$atts,
 			'speaker_water_ejector'
 		);
+
+		// "false" and "0" now mean false, instead of any text meaning true.
+		$atts['minimal'] = wp_validate_boolean( $atts['minimal'] );
+
+		$atts['view'] = sanitize_key( $atts['view'] );
+		if ( ! in_array( $atts['view'], array( 'full', 'test' ), true ) ) {
+			$atts['view'] = 'full';
+		}
+
+		// The first shortcode sets the view; a later full-view shortcode on the
+		// same page upgrades it, so the full schema wins when both appear.
+		if ( ! self::$view_set || 'full' === $atts['view'] ) {
+			self::$view     = $atts['view'];
+			self::$view_set = true;
+		}
 
 		ob_start();
 		include SWE_TOOL_PATH . 'templates/tool-template.php';
@@ -140,11 +180,12 @@ class SWE_Water_Ejector_Tool {
 		$site_name = esc_html( get_bloginfo( 'name' ) );
 
 		$schema_graph = array();
+		$is_test_view = ( 'test' === self::$view );
 
 		// 1. WebApplication schema.
 		$schema_graph[] = array(
 			'@type'                 => 'WebApplication',
-			'name'                  => 'Speaker Water Ejector Tool',
+			'name'                  => $is_test_view ? 'Speaker Sound Test' : 'Speaker Water Ejector Tool',
 			'url'                   => $page_url,
 			'applicationCategory'   => 'UtilitiesApplication',
 			'operatingSystem'       => 'Any (runs in browser)',
@@ -155,12 +196,25 @@ class SWE_Water_Ejector_Tool {
 				'price' => '0',
 				'priceCurrency' => 'USD',
 			),
-			'description'           => 'A free browser-based tool that plays controlled sound vibrations that may help remove trapped water from a phone speaker, plus a speaker sound test and troubleshooting quiz.',
+			'description'           => $is_test_view
+				? 'A free browser-based speaker test that plays left, right, bass, treble, voice range and distortion test tones through your device speaker.'
+				: 'A free browser-based tool that plays controlled sound vibrations that may help remove trapped water from a phone speaker, plus a speaker sound test and troubleshooting quiz.',
 			'publisher'             => array(
 				'@type' => 'Organization',
 				'name'  => $site_name,
 			),
 		);
+
+		// The test view shows only the sound test, so the water ejector HowTo
+		// and FAQ would describe content that is not on the page.
+		if ( $is_test_view ) {
+			$schema = array(
+				'@context' => 'https://schema.org',
+				'@graph'   => $schema_graph,
+			);
+			echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			return;
+		}
 
 		// 2. HowTo schema.
 		$schema_graph[] = array(

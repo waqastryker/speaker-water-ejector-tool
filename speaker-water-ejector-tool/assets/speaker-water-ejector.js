@@ -67,7 +67,7 @@
 			}
 		},
 		callvolume: {
-			advice: 'Try the Ear Speaker Cleaner Mode, then run the Ear Speaker Test.',
+			advice: 'Try the Ear Speaker Cleaner Mode, then run the Call Voice Test.',
 			cta: 'Start Ear Speaker Cleaner',
 			action: function ( ctx ) {
 				setMode( ctx, 'ear' );
@@ -369,7 +369,7 @@
 		high: { freq: 2000, freqEnd: 8000, pan: 0, label: 'Treble range (2-8 kHz)' },
 		voice: { freq: 300, freqEnd: 3400, pan: 0, label: 'Voice range (300-3400 Hz)' },
 		distortion: { freq: 500, freqEnd: 2000, pan: 0, label: 'Distortion sweep (500-2000 Hz)' },
-		ear: { freq: 300, freqEnd: 3400, pan: 0, label: 'Ear speaker test (call range)' }
+		ear: { freq: 300, freqEnd: 3400, pan: 0, label: 'Call voice test (300-3400 Hz)' }
 	};
 
 	function initSoundTest( root, AudioContextClass, sharedCtx ) {
