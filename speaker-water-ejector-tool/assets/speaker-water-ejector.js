@@ -15,7 +15,8 @@
 	var MODES = {
 		water: { low: 150, high: 220, gain: 0.5, pulseHz: 6 },
 		deep: { low: 120, high: 180, gain: 0.55, pulseHz: 4 },
-		gentle: { low: 180, high: 250, gain: 0.32, pulseHz: 7 }
+		gentle: { low: 180, high: 250, gain: 0.32, pulseHz: 7 },
+		ear: { low: 280, high: 420, gain: 0.28, pulseHz: 9 }
 	};
 
 	var STATUS_TEXT = {
@@ -62,6 +63,14 @@
 			cta: 'Run Gentle Clean',
 			action: function ( ctx ) {
 				setMode( ctx, 'gentle' );
+				scrollToId( 'swe-tool' );
+			}
+		},
+		callvolume: {
+			advice: 'Try the Ear Speaker Cleaner Mode, then run the Call Voice Test.',
+			cta: 'Start Ear Speaker Cleaner',
+			action: function ( ctx ) {
+				setMode( ctx, 'ear' );
 				scrollToId( 'swe-tool' );
 			}
 		}
@@ -359,7 +368,8 @@
 		low: { freq: 150, freqEnd: 400, pan: 0, label: 'Bass range (150-400 Hz)' },
 		high: { freq: 2000, freqEnd: 8000, pan: 0, label: 'Treble range (2-8 kHz)' },
 		voice: { freq: 300, freqEnd: 3400, pan: 0, label: 'Voice range (300-3400 Hz)' },
-		distortion: { freq: 500, freqEnd: 2000, pan: 0, label: 'Distortion sweep (500-2000 Hz)' }
+		distortion: { freq: 500, freqEnd: 2000, pan: 0, label: 'Distortion sweep (500-2000 Hz)' },
+		ear: { freq: 300, freqEnd: 3400, pan: 0, label: 'Call voice test (300-3400 Hz)' }
 	};
 
 	function initSoundTest( root, AudioContextClass, sharedCtx ) {

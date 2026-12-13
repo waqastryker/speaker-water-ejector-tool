@@ -21,6 +21,20 @@ Live at **[getfixmyspeakers.com](https://getfixmyspeakers.com)**.
    [speaker_water_ejector]
    ```
 
+### Shortcode options
+
+| Attribute | Values | What it does |
+| --- | --- | --- |
+| `view` | `full` (default), `test` | `test` shows only the speaker sound test. Use it on test pages such as /speaker-test/. |
+| `minimal` | `false` (default), `true` | `true` hides the long SEO content and related links, and makes the tool title an H2. |
+| `default_mode` | `water` (default), `deep`, `gentle`, `ear` | Cleaning mode selected when the page loads. |
+
+Example for a test page:
+
+```
+[speaker_water_ejector view="test"]
+```
+
 Assets load **only** on pages that contain the shortcode, so the rest of the site
 is unaffected.
 
